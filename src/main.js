@@ -1,5 +1,5 @@
 // src/main.js - Ponto de entrada principal do jogo Darknoctis
-// Orquestra todos os módulos e inicializa o jogo
+// Orquestra todos os m�dulos e inicializa o jogo
 
 import { init as initState, getState, updateState } from './state.js';
 import { setState as setGameState } from './types.js';
@@ -10,32 +10,26 @@ import { UIModule } from './ui.js';
 import { setState as setTypeState } from './types.js';
 
 // Module references
-let inventoryModule: InventoryModule | null = null;
-let attributesModule: AttributesModule | null = null;
+let inventoryModule = null;
+let attributesModule = null;
 
 // Initialize all modules
-function initModules(state: import('./state.js').GameState): void {
+function initModules(state) {
     // Set global state reference in types
     setTypeState(state);
     
     // Initialize inventory module
-    inventoryModule = new (class {
-        constructor() {
-            this.setState(state);
-        }
-        setState(s: import('./state.js').GameState): void {
+    inventoryModule = new (function() {
+        this.setState = function(s) {
             // Module-specific state setup
-        }
+        };
     })();
     
     // Initialize attributes module
-    attributesModule = new (class {
-        constructor() {
-            this.setState(state);
-        }
-        setState(s: import('./state.js').GameState): void {
+    attributesModule = new (function() {
+        this.setState = function(s) {
             // Module-specific state setup
-        }
+        };
     })();
     
     // Initialize UI with event handlers
@@ -43,7 +37,7 @@ function initModules(state: import('./state.js').GameState): void {
 }
 
 // Handle game events from state changes
-function handleGameEvent(event: import('./types.js').GameEvent): void {
+function handleGameEvent(event) {
     const { type, data } = event;
     
     switch (type) {
@@ -73,7 +67,7 @@ function handleGameEvent(event: import('./types.js').GameEvent): void {
 }
 
 // Bootstrap function - start the game
-export async function bootstrap(): Promise<void> {
+export function bootstrap() {
     console.log('Initializing Darknoctis...');
     
     // Step 1: Initialize configuration
@@ -117,7 +111,7 @@ export async function bootstrap(): Promise<void> {
             .hp-bar i, .mana-bar i { height: 8px; background: #4a4; transition: width 0.3s; }
         `;
         document.head.appendChild(style);
-        document.body.innerHTML = `<div id="hudo"></div>` + (document.body.innerHTML || '');
+        document.body.innerHTML = '<div id="hudo"></div>' + (document.body.innerHTML || '');
         document.getElementById('hudo')!.innerHTML = hudHTML;
     }
     
@@ -128,19 +122,19 @@ export async function bootstrap(): Promise<void> {
 }
 
 // Render the initial screen based on game state
-function renderInitialScreen(state: import('./state.js').GameState): void {
+function renderInitialScreen(state) {
     const view = state.view || 'over';
     
     let screenHTML = '';
     
     switch (view) {
-        case GAME_LOCATIONS.COMBAT:
+        case 'combat':
             screenHTML = renderCombatScreen(state);
             break;
-        case GAME_LOCATIONS.GUILD:
+        case 'guild':
             screenHTML = renderGuildScreen(state);
             break;
-        case GAME_LOCATIONS.PEAKS:
+        case 'peaks':
             screenHTML = renderPeaksScreen(state);
             break;
         default:
@@ -170,7 +164,7 @@ function renderInitialScreen(state: import('./state.js').GameState): void {
             .modal-content { max-width: 900px; margin: 0 auto; }
         `;
         document.head.appendChild(style);
-        document.body.innerHTML = `<div id="modal"></div>` + (document.body.innerHTML || '');
+        document.body.innerHTML = '<div id="modal"></div>' + (document.body.innerHTML || '');
         const modal = document.getElementById('modal');
         if (modal) {
             modal.innerHTML = screenHTML;
@@ -180,7 +174,7 @@ function renderInitialScreen(state: import('./state.js').GameState): void {
 }
 
 // Render main overworld screen
-function renderMainScreen(state: import('./state.js').GameState): string {
+function renderMainScreen(state) {
     const hp = state.hp ?? 0;
     const mhp = state.mhp ?? 20;
     const mana = state.mana ?? 0;
@@ -208,7 +202,7 @@ function renderMainScreen(state: import('./state.js').GameState): string {
                     </div>
                     <div class="chs">
                         <h3>Atributos</h3>
-                        ${attrs.map((a: any) => `
+                        ${attrs.map((a) => `
                             <div>
                                 <span>${a.emoji} ${a.name}: ${a.currentLevel}</span>
                                 <span style="color:#a0f0a0;">${a.canIncrease ? '+1' : 'MAX'}</span>
@@ -233,7 +227,7 @@ function renderMainScreen(state: import('./state.js').GameState): string {
 }
 
 // Render combat screen
-function renderCombatScreen(state: import('./state.js').GameState): string {
+function renderCombatScreen(state) {
     return `
         <div id="modal" class="combat-screen">
             <h2>Combate</h2>
@@ -246,7 +240,7 @@ function renderCombatScreen(state: import('./state.js').GameState): string {
 }
 
 // Render guild screen
-function renderGuildScreen(state: import('./state.js').GameState): string {
+function renderGuildScreen(state) {
     return `
         <div id="modal" class="guild-screen">
             <h2>Guilda</h2>
@@ -259,11 +253,11 @@ function renderGuildScreen(state: import('./state.js').GameState): string {
 }
 
 // Render peaks screen
-function renderPeaksScreen(state: import('./state.js').GameState): string {
+function renderPeaksScreen(state) {
     return `
         <div id="modal" class="peaks-screen">
             <h2>Montanhas</h2>
-            <p class="dim">Área de picos - exploração.</p>
+            <p class="dim"> �rea de picos - explora��o.</p>
             <div class="btns">
                 <button data-a="close">Voltar</button>
             </div>
